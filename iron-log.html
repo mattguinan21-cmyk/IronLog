@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Iron Log</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --bg:        #15171B;
+  --surface:   #1E2126;
+  --surface-2: #262A31;
+  --border:    #33383F;
+  --ink:       #ECEAE3;
+  --ink-dim:   #9A9FA8;
+  --ink-faint: #5E636B;
+  --amber:     #E7A83B;
+  --amber-dim: #7A5C24;
+  --amber-soft: rgba(231,168,59,0.12);
+  --green:     #7FA875;
+  --red:       #C1503A;
+  --accent-2:      #7FA8E5;
+  --accent-2-soft: rgba(127,168,229,0.18);
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', monospace;
+  --radius: 10px;
+  --card-border-width: 1px;
+  --card-shadow: none;
+  --head-pattern: repeating-linear-gradient(135deg, rgba(231,168,59,0.05) 0 2px, transparent 2px 14px);
+}
+
+/* ===== Theme: Swiss Grid — hard rules, no boxes, bold uppercase ===== */
+body.theme-swiss{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F2F2; --border:#111111;
+  --ink:#111111; --ink-dim:#666666; --ink-faint:#999999;
+  --amber:#111111; --amber-dim:#111111; --amber-soft: rgba(17,17,17,0.08);
+  --green:#111111; --red:#111111; --accent-2:#111111; --accent-2-soft: rgba(17,17,17,0.10);
+  --font-display: 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Helvetica Neue', Arial, sans-serif;
+  --radius:0px; --card-border-width: 0 0 2px 0; --card-shadow:none; --head-pattern:none;
+}
+
+/* ===== Theme: Mono Terminal — black bg, monospace, thin outlines ===== */
+body.theme-mono{
+  --bg:#0A0A0A; --surface:#0A0A0A; --surface-2:#161616; --border:#333333;
+  --ink:#EDEDED; --ink-dim:#8A8A8A; --ink-faint:#5A5A5A;
+  --amber:#EDEDED; --amber-dim:#7A7A7A; --amber-soft: rgba(237,237,237,0.08);
+  --green:#EDEDED; --red:#EDEDED; --accent-2:#EDEDED; --accent-2-soft: rgba(237,237,237,0.14);
+  --font-display: 'SF Mono', 'IBM Plex Mono', 'Courier New', monospace;
+  --font-body: 'SF Mono', 'IBM Plex Mono', 'Courier New', monospace;
+  --font-mono: 'SF Mono', 'IBM Plex Mono', 'Courier New', monospace;
+  --radius:0px; --card-border-width: 1px; --card-shadow:none; --head-pattern:none;
+}
+
+/* ===== Theme: Brutalist Blocks — thick borders, stamped shadow ===== */
+body.theme-brutalist{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F0F0F0; --border:#111111;
+  --ink:#111111; --ink-dim:#444444; --ink-faint:#888888;
+  --amber:#111111; --amber-dim:#111111; --amber-soft: rgba(17,17,17,0.08);
+  --green:#111111; --red:#111111; --accent-2:#111111; --accent-2-soft: rgba(17,17,17,0.10);
+  --font-display: 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Helvetica Neue', Arial, sans-serif;
+  --radius:0px; --card-border-width: 2.5px; --card-shadow: 4px 4px 0 #111111; --head-pattern:none;
+}
+
+/* ===== Theme: Minimal Native — soft grey dividers, quiet, spacious ===== */
+body.theme-minimal{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F5F5; --border:#EAEAEA;
+  --ink:#111111; --ink-dim:#8A8A8A; --ink-faint:#BBBBBB;
+  --amber:#111111; --amber-dim:#444444; --amber-soft: rgba(17,17,17,0.06);
+  --green:#111111; --red:#111111; --accent-2:#111111; --accent-2-soft: rgba(17,17,17,0.08);
+  --font-display: -apple-system, 'SF Pro Text', Arial, sans-serif;
+  --font-body: -apple-system, 'SF Pro Text', Arial, sans-serif;
+  --font-mono: -apple-system, 'SF Pro Text', Arial, sans-serif;
+  --radius:14px; --card-border-width: 0px; --card-shadow:none; --head-pattern:none;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:78px;
+  min-height:100vh;
+}
+button{ font-family:inherit; }
+:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+
+/* ===== Header ===== */
+header.app-head{
+  padding:22px 18px 16px;
+  border-bottom:1px solid var(--border);
+  background:
+    var(--head-pattern),
+    var(--bg);
+}
+.brand-row{ display:flex; align-items:baseline; justify-content:space-between; }
+.brand{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:20px;
+  letter-spacing:0.02em;
+  text-transform:uppercase;
+}
+.brand span{ color:var(--amber); }
+.head-date{ font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); }
+
+/* Countdown scoreboard - signature element */
+.scoreboard{
+  margin-top:16px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+}
+.scoreboard .digits{
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:38px;
+  line-height:1;
+  color:var(--amber);
+  background:linear-gradient(180deg, rgba(0,0,0,0.25), transparent 40%);
+  padding:6px 10px;
+  border-radius:var(--radius);
+  border:1px solid var(--amber-dim);
+  min-width:74px;
+  text-align:center;
+}
+.scoreboard .sb-label{
+  font-family:var(--font-display);
+  font-size:13px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ink);
+  line-height:1.3;
+}
+.scoreboard .sb-sub{
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--ink-dim);
+  margin-top:2px;
+}
+
+/* ===== Layout ===== */
+main{ padding:16px 16px 8px; max-width:520px; margin:0 auto; }
+.card{
+  background:var(--surface);
+  border-style:solid;
+  border-width:var(--card-border-width);
+  border-color:var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--card-shadow);
+  padding:16px;
+  margin-bottom:14px;
+}
+.card-head{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:12px;
+}
+.card-title{
+  font-family:var(--font-display);
+  font-size:14px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.tag{
+  font-family:var(--font-mono);
+  font-size:10px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  color:var(--ink-dim);
+}
+.tag.on{ color:var(--bg); background:var(--green); border-color:var(--green); }
+.tag.rest{ color:var(--ink-dim); background:var(--surface-2); }
+.tag.lift{ color:var(--bg); background:var(--amber); border-color:var(--amber); }
+
+/* Macro bars */
+.metric{ margin-bottom:14px; }
+.metric:last-child{ margin-bottom:0; }
+.metric-top{
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-family:var(--font-mono); font-size:12px; margin-bottom:6px;
+}
+.metric-top .num{ color:var(--ink); font-size:14px; font-weight:600; }
+.metric-top .goal{ color:var(--ink-faint); }
+.metric-top .label{ color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.06em; font-family:var(--font-display); font-size:11px; }
+.bar-track{
+  height:9px; border-radius:var(--radius); background:var(--surface-2);
+  border:1px solid var(--border); overflow:hidden;
+}
+.bar-fill{ height:100%; border-radius:var(--radius); transition:width .35s ease; }
+.bar-fill.cal{ background:var(--amber); }
+.bar-fill.prot{ background:var(--green); }
+.bar-fill.over{ background:var(--red); }
+
+/* Water */
+.water-row{ display:flex; gap:7px; flex-wrap:wrap; }
+.switch{ position:relative; display:inline-block; cursor:pointer; }
+.switch input{ position:absolute; opacity:0; width:0; height:0; }
+.switch-track{
+  display:block; width:40px; height:23px; border-radius:var(--radius);
+  background:var(--surface-2); border:1px solid var(--border); position:relative;
+  transition:background .15s, border-color .15s;
+}
+.switch-thumb{
+  position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+  background:var(--ink-faint); transition:transform .15s, background .15s;
+}
+.switch input:checked + .switch-track{ background:var(--accent-2-soft); border-color:var(--accent-2); }
+.switch input:checked + .switch-track .switch-thumb{ background:var(--accent-2); transform:translateX(17px); }
+.cup{
+  width:34px; height:34px; border-radius:var(--radius);
+  border:1px solid var(--border); background:var(--surface-2);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:15px; color:var(--ink-faint);
+  transition:background .15s, border-color .15s, color .15s;
+}
+.cup.filled{ background:var(--accent-2-soft); border-color:var(--accent-2); color:var(--accent-2); }
+
+/* Weight quick log */
+.inline-form{ display:flex; gap:8px; }
+.inline-form input[type=number]{
+  flex:1; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--ink); border-radius:var(--radius); padding:10px 12px;
+  font-family:var(--font-mono); font-size:15px;
+}
+.btn{
+  border:1px solid var(--amber); background:var(--amber); color:#1A1400;
+  font-family:var(--font-display); font-weight:600; letter-spacing:0.04em;
+  text-transform:uppercase; font-size:12.5px; border-radius:var(--radius);
+  padding:10px 16px; cursor:pointer;
+}
+.btn.secondary{ background:transparent; color:var(--ink); border-color:var(--border); }
+.btn.ghost{ background:transparent; color:var(--ink-dim); border-color:transparent; padding:6px 8px; font-size:11px; }
+.btn:active{ transform:translateY(1px); }
+.weight-now{ font-family:var(--font-mono); font-size:26px; color:var(--ink); }
+.weight-delta{ font-family:var(--font-mono); font-size:12px; margin-left:8px; }
+.weight-delta.down{ color:var(--green); }
+.weight-delta.up{ color:var(--red); }
+
+/* Workout */
+.wk-block{ margin-bottom:16px; }
+.wk-block h4{
+  font-family:var(--font-display); font-size:12px; letter-spacing:0.08em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px;
+}
+.exercise{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 0; border-bottom:1px solid var(--border);
+}
+.exercise:last-child{ border-bottom:none; }
+.exercise .check{
+  width:22px; height:22px; border-radius:var(--radius); border:1.5px solid var(--ink-faint);
+  flex:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:transparent; font-size:14px;
+}
+.exercise .check.done{ background:var(--green); border-color:var(--green); color:var(--bg); }
+.exercise .ex-name{ font-size:14px; color:var(--ink); flex:1; }
+.exercise .ex-name.done{ color:var(--ink-faint); text-decoration:line-through; }
+.exercise .ex-sets{ font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); white-space:nowrap; }
+.exercise .ex-muscle{ font-family:var(--font-mono); font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px; }
+.exercise .ex-swap, .exercise .ex-remove{
+  flex:none; background:none; border:none; color:var(--ink-faint); font-size:15px;
+  cursor:pointer; padding:4px 5px; border-radius:var(--radius);
+}
+.exercise .ex-swap:active, .exercise .ex-remove:active{ background:var(--surface-2); }
+.wk-actions{ display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+
+/* Exercise picker modal */
+.picker-overlay{
+  position:fixed; inset:0; background:rgba(10,11,13,0.72);
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .18s; z-index:30;
+}
+.picker-overlay.show{ opacity:1; pointer-events:auto; }
+.picker-sheet{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius) var(--radius) 0 0; width:100%; max-width:520px;
+  max-height:82vh; display:flex; flex-direction:column;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(8px); transition:transform .18s;
+}
+.picker-overlay.show .picker-sheet{ transform:translateY(0); }
+.picker-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.picker-close{ background:none; border:none; color:var(--ink-dim); font-size:16px; cursor:pointer; padding:4px 8px; }
+.picker-search{
+  width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--ink);
+  border-radius:var(--radius); padding:10px 12px; font-family:var(--font-body); font-size:14px; margin-bottom:10px;
+}
+.picker-muscles{ display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:6px; }
+.m-chip{
+  flex:none; font-family:var(--font-mono); font-size:11px; padding:6px 11px;
+  border-radius:var(--radius); border:1px solid var(--border); color:var(--ink-dim); cursor:pointer;
+}
+.m-chip.active{ border-color:var(--amber); color:var(--amber); }
+.picker-list{ overflow-y:auto; flex:1; }
+.picker-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 4px; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.picker-item:last-child{ border-bottom:none; }
+.picker-item:active{ background:var(--surface-2); }
+.pi-name{ font-size:14px; color:var(--ink); }
+.pi-meta{ font-family:var(--font-mono); font-size:11px; color:var(--ink-dim); text-align:right; }
+.cardio-line{
+  display:flex; align-items:center; gap:10px; padding-top:10px;
+  font-size:13px; color:var(--ink-dim);
+}
+.cardio-line b{ color:var(--ink); font-weight:500; }
+
+.day-picker{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin-bottom:14px; }
+.day-pill{
+  flex:none; font-family:var(--font-mono); font-size:11px;
+  padding:8px 10px; border-radius:var(--radius); border:1px solid var(--border);
+  background:var(--surface); color:var(--ink-dim); text-align:center; cursor:pointer;
+  min-width:46px;
+}
+.day-pill .d{ display:block; font-size:9px; letter-spacing:0.06em; text-transform:uppercase; opacity:0.7;}
+.day-pill.active{ border-color:var(--amber); color:var(--amber); }
+.day-pill.today-marker::after{ content:''; display:block; width:4px; height:4px; border-radius:50%; background:var(--amber); margin:4px auto 0; }
+
+/* Meals */
+.food-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
+.chip{
+  font-family:var(--font-mono); font-size:12px; padding:8px 12px;
+  border-radius:var(--radius); border:1px solid var(--border); background:var(--surface-2);
+  color:var(--ink); cursor:pointer;
+}
+.chip small{ color:var(--ink-dim); margin-left:5px; }
+.meal-log-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px;
+}
+.meal-log-item:last-child{ border-bottom:none; }
+.meal-log-item .mname{ flex:1; }
+.meal-log-item .mmacro{ font-family:var(--font-mono); font-size:11.5px; color:var(--ink-dim); margin-right:10px; }
+.meal-log-item .rm{ background:none; border:none; color:var(--ink-faint); font-size:16px; cursor:pointer; padding:2px 6px; }
+.macro-layout{ display:flex; align-items:center; gap:20px; }
+.macro-pie{ width:120px; height:120px; flex:none; }
+.macro-legend{ flex:1; display:flex; flex-direction:column; gap:10px; }
+.ml-row{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); }
+.ml-dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+.ml-val{ margin-left:auto; font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); }
+.sodium-row{ margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+.empty-state{ color:var(--ink-faint); font-size:13px; padding:10px 2px; }
+.custom-add{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.custom-add input{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--ink);
+  border-radius:var(--radius); padding:9px 10px; font-family:var(--font-body); font-size:13px;
+}
+.custom-add input.fname{ flex:1 1 100%; }
+.custom-add input.fnum{ width:84px; font-family:var(--font-mono); }
+
+/* Progress */
+.theme-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.theme-swatch{
+  border:1.5px solid var(--border); border-radius:var(--radius);
+  padding:10px; cursor:pointer; position:relative; overflow:hidden;
+}
+.theme-swatch.active{ border-color:var(--amber); }
+.theme-swatch .ts-preview{
+  height:44px; border-radius:6px; margin-bottom:8px;
+  display:flex; align-items:center; padding:0 8px; gap:5px;
+}
+.theme-swatch .ts-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+.theme-swatch .ts-bar{ height:5px; flex:1; border-radius:3px; }
+.theme-swatch .ts-name{ font-family:var(--font-display); font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink); }
+.theme-swatch .ts-check{
+  position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
+  background:var(--amber); color:var(--bg); font-size:10px; display:none;
+  align-items:center; justify-content:center;
+}
+.theme-swatch.active .ts-check{ display:flex; }
+.stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px; }
+.stat{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px;
+}
+.stat .sv{ font-family:var(--font-mono); font-size:20px; color:var(--ink); }
+.stat .sl{ font-family:var(--font-display); font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-dim); margin-top:2px; }
+svg.chart{ width:100%; height:120px; display:block; }
+.week-row{ display:flex; justify-content:space-between; margin-top:10px; }
+.week-day{ text-align:center; font-family:var(--font-mono); font-size:10px; color:var(--ink-dim); }
+.week-day .dot{
+  width:22px; height:22px; border-radius:50%; margin:3px auto;
+  background:var(--surface-2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-faint);
+}
+.week-day .dot.done{ background:var(--green); border-color:var(--green); color:var(--bg); }
+.week-day .dot.rest{ background:transparent; border-style:dashed; }
+
+/* Settings */
+/* Media: Photos */
+.photo-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.photo-item{ position:relative; aspect-ratio:1; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); background:var(--surface-2); }
+.photo-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+.photo-item .p-date{
+  position:absolute; left:0; right:0; bottom:0; padding:4px 6px;
+  font-family:var(--font-mono); font-size:9px; color:#fff;
+  background:linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+}
+.photo-item .p-del{
+  position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%;
+  background:rgba(10,11,13,0.65); color:#fff; border:none; font-size:11px; cursor:pointer;
+}
+.photo-empty{ grid-column:1 / -1; }
+
+/* Media: Form check */
+.form-select{
+  width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--ink);
+  border-radius:var(--radius); padding:10px 12px; font-family:var(--font-body); font-size:14px;
+}
+.form-status{ font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); margin-top:10px; min-height:16px; }
+.form-status.busy::after{ content:''; display:inline-block; width:8px; height:8px; margin-left:6px; border-radius:50%; background:var(--amber); animation:pulse 1s infinite ease-in-out; }
+@keyframes pulse{ 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+.form-feedback{
+  margin-top:12px; padding:12px; background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius); font-size:13.5px; line-height:1.55; white-space:pre-wrap;
+}
+.form-log-item{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+.form-log-item:last-child{ border-bottom:none; }
+.form-log-item img{ width:52px; height:52px; border-radius:var(--radius); object-fit:cover; flex:none; border:1px solid var(--border); }
+.form-log-item .fl-body{ flex:1; min-width:0; }
+.form-log-item .fl-title{ font-size:13px; color:var(--ink); font-weight:500; }
+.form-log-item .fl-date{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint); margin-bottom:3px; }
+.form-log-item .fl-text{ font-size:12px; color:var(--ink-dim); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.settings-row:last-child{ border-bottom:none; }
+.settings-row input{
+  width:80px; text-align:right; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--ink); border-radius:var(--radius); padding:6px 8px; font-family:var(--font-mono); font-size:13px;
+}
+
+/* Bottom nav */
+nav.tabbar{
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(21,23,27,0.92); backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  z-index:10;
+}
+.tab-btn{
+  flex:1; background:none; border:none; color:var(--ink-faint);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:8px 4px; cursor:pointer; font-family:var(--font-display);
+  font-size:10px; letter-spacing:0.04em; text-transform:uppercase;
+}
+.tab-btn.active{ color:var(--amber); }
+.tab-btn svg{ width:20px; height:20px; }
+
+.view{ display:none; }
+.view.active{ display:block; animation:fadeIn .2s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.toast{
+  position:fixed; bottom:86px; left:50%; transform:translateX(-50%) translateY(10px);
+  background:var(--surface-2); border:1px solid var(--border); color:var(--ink);
+  padding:9px 16px; border-radius:var(--radius); font-size:12.5px; font-family:var(--font-mono);
+  opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:20;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+.loading-wrap{ display:flex; align-items:center; justify-content:center; padding:60px 0; color:var(--ink-faint); font-family:var(--font-mono); font-size:12px; }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="brand-row">
+    <div class="brand">Iron <span>Log</span></div>
+    <div class="head-date" id="headDate">—</div>
+  </div>
+  <div class="scoreboard" id="scoreboard" style="display:none;">
+    <div class="digits" id="daysLeft">—</div>
+    <div>
+      <div class="sb-label">Days to goal date</div>
+      <div class="sb-sub" id="goalSub"></div>
+    </div>
+  </div>
+</header>
+
+<main id="mainArea">
+  <div class="loading-wrap" id="loadingWrap">Loading your data…</div>
+
+  <!-- TODAY -->
+  <section class="view" id="view-today">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="todayWorkoutLabel">—</span>
+        <span class="tag" id="todayWorkoutTag">—</span>
+      </div>
+      <div class="metric">
+        <div class="metric-top">
+          <span class="label">Calories</span>
+          <span><span class="num" id="calNow">0</span> <span class="goal">/ <span id="calGoal">2450</span></span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill cal" id="calBar" style="width:0%"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-top">
+          <span class="label">Protein</span>
+          <span><span class="num" id="protNow">0</span><span class="goal">g / <span id="protGoal">190</span>g</span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill prot" id="protBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Weight</span></div>
+      <div style="display:flex; align-items:baseline; margin-bottom:10px;">
+        <span class="weight-now" id="weightNow">—</span>
+        <span class="weight-delta" id="weightDelta"></span>
+      </div>
+      <div class="inline-form">
+        <input type="number" step="0.1" inputmode="decimal" placeholder="Log today's weight (lb)" id="weightInput">
+        <button class="btn" id="weightLogBtn">Log</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Cardio Today</span><span class="tag" id="cardioTag">Not logged</span></div>
+      <div class="eyebrow" id="cardioTarget" style="margin-bottom:10px;">—</div>
+      <div class="inline-form">
+        <input type="number" inputmode="numeric" placeholder="Minutes done" id="cardioInput">
+        <button class="btn secondary" id="cardioLogBtn">Log</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKOUT -->
+  <section class="view" id="view-workout">
+    <div class="day-picker" id="dayPicker"></div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title" id="wkTitle">—</span>
+        <span class="tag" id="wkTag">—</span>
+      </div>
+      <div id="wkBody"></div>
+    </div>
+  </section>
+
+  <!-- MEALS -->
+  <section class="view" id="view-meals">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Quick Add</span></div>
+      <div class="food-chips" id="foodChips"></div>
+      <div class="custom-add">
+        <input class="fname" id="cfName" placeholder="Custom food name">
+        <input class="fnum" id="cfCal" type="number" inputmode="numeric" placeholder="Cal">
+        <input class="fnum" id="cfProt" type="number" inputmode="numeric" placeholder="Protein g">
+        <input class="fnum" id="cfCarbs" type="number" inputmode="numeric" placeholder="Carbs g">
+        <input class="fnum" id="cfFat" type="number" inputmode="numeric" placeholder="Fat g">
+        <input class="fnum" id="cfSodium" type="number" inputmode="numeric" placeholder="Sodium mg">
+        <button class="btn secondary" id="cfAddBtn" style="flex:none;">Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Today's Log</span>
+        <span class="tag" id="mealTotalsTag">0 cal</span>
+      </div>
+      <div id="mealLog"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Macros</span></div>
+      <div id="macrosBody">
+        <div class="empty-state">Log a meal to see your macro breakdown.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Water</span>
+        <label class="switch">
+          <input type="checkbox" id="waterToggle">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+      <div id="waterBody">
+        <div class="empty-state" id="waterOff">Not everyone tracks water — flip the switch above if you want to.</div>
+        <div id="waterOn" style="display:none;">
+          <div class="card-head" style="margin-bottom:10px;"><span class="eyebrow">Today</span><span class="tag" id="waterCount">0 / 8</span></div>
+          <div class="water-row" id="waterRow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="view-progress">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Appearance</span></div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">This Week</span></div>
+      <div class="week-row" id="weekRow"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Weight Trend</span></div>
+      <svg class="chart" id="weightChart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
+      <div class="stat-grid" style="margin-top:12px;">
+        <div class="stat"><div class="sv" id="statStart">—</div><div class="sl">Start Weight</div></div>
+        <div class="stat"><div class="sv" id="statCurrent">—</div><div class="sl">Current</div></div>
+        <div class="stat"><div class="sv" id="statAvgCal">—</div><div class="sl">7-Day Avg Cal</div></div>
+        <div class="stat"><div class="sv" id="statAvgProt">—</div><div class="sl">7-Day Avg Protein</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Targets</span></div>
+      <div class="settings-row">
+        <span>Daily calories</span>
+        <input type="number" id="setCal" inputmode="numeric">
+      </div>
+      <div class="settings-row">
+        <span>Daily protein (g)</span>
+        <input type="number" id="setProt" inputmode="numeric">
+      </div>
+      <div class="settings-row">
+        <span>Goal weight (lb)</span>
+        <input type="number" id="setGoalWeight" inputmode="numeric">
+      </div>
+      <div class="settings-row">
+        <span>Goal date</span>
+        <input type="date" id="setGoalDate">
+      </div>
+      <div style="text-align:right; margin-top:10px;">
+        <button class="btn secondary" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDIA -->
+  <section class="view" id="view-media">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Progress Photos</span>
+        <button class="btn secondary" id="addPhotoBtn">+ Add</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Form Check</span></div>
+      <div class="eyebrow" style="margin-bottom:10px;">Upload a set and get feedback on form, range of motion, and tempo. Based on sampled still frames, not full motion — treat it as a second pair of eyes, not a replacement for a coach.</div>
+      <select id="formExerciseSelect" class="form-select"></select>
+      <input type="text" id="formExerciseCustom" class="form-select" placeholder="Or type an exercise name…" style="margin-top:8px;">
+      <input type="file" id="formVideoInput" accept="video/*" capture="environment" hidden>
+      <button class="btn" id="formVideoBtn" style="margin-top:10px; width:100%;">Upload / Record Set</button>
+      <div id="formCheckStatus" class="form-status"></div>
+      <div id="formCheckResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Past Form Checks</span></div>
+      <div id="formLog"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-tab="today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    Today
+  </button>
+  <button class="tab-btn" data-tab="workout">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 6.5l11 11M4 9l3-3 2 2-3 3-2-2zm9 9l3-3 2 2-3 3-2-2zM2 12l2-2M20 14l2-2"/></svg>
+    Workout
+  </button>
+  <button class="tab-btn" data-tab="meals">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v18M6 3c-1.5 0-2 1-2 2v4c0 1 .5 2 2 2M18 3v18M18 3c1.5 1 2 3 2 6s-1 4-2 4"/></svg>
+    Meals
+  </button>
+  <button class="tab-btn" data-tab="media">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="13" rx="2"/><path d="M16 9.5 21 7v11l-5-2.5"/></svg>
+    Media
+  </button>
+  <button class="tab-btn" data-tab="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9m6 10V4m6 15v-7"/></svg>
+    Progress
+  </button>
+</nav>
+
+
+<div class="toast" id="toast"></div>
+
+<div class="picker-overlay" id="pickerOverlay">
+  <div class="picker-sheet">
+    <div class="picker-head">
+      <span class="card-title" id="pickerTitle">Add Exercise</span>
+      <button class="picker-close" id="pickerClose" aria-label="Close">✕</button>
+    </div>
+    <input type="text" id="pickerSearch" class="picker-search" placeholder="Search movements…">
+    <div class="picker-muscles" id="pickerMuscles"></div>
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Config ---------- */
+  var DEFAULT_PROFILE = { targetCalories:2200, targetProtein:150, goalWeight:null, goalDate:null, startWeight:null, theme:'classic' };
+  var GOAL_STEPS = 8; // water cups
+
+  var SCHEDULE = { 0:'rest', 1:'upperA', 2:'rest', 3:'lowerA', 4:'rest', 5:'upperB', 6:'lowerB' };
+  var DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  var MUSCLES = ['chest','back','shoulders','biceps','triceps','quads','hamstrings','glutes','calves','core'];
+  var MUSCLE_LABEL = { chest:'Chest', back:'Back', shoulders:'Shoulders', biceps:'Biceps', triceps:'Triceps', quads:'Quads', hamstrings:'Hamstrings', glutes:'Glutes', calves:'Calves', core:'Core' };
+
+  var WORKOUTS = {
+    upperA: { label:'Upper A', cardio:'20–30 min incline walk', exercises:[
+      {n:'Bench press', s:'3 × 6–8', m:'chest'},
+      {n:'Chest-supported row', s:'3 × 8–10', m:'back'},
+      {n:'Incline DB press', s:'3 × 8–12', m:'chest'},
+      {n:'Lat pulldown', s:'3 × 8–12', m:'back'},
+      {n:'Lateral raises', s:'3 × 12–15', m:'shoulders'},
+      {n:'Cable curls', s:'2 × 10–15', m:'biceps'},
+      {n:'Triceps pushdowns', s:'2 × 10–15', m:'triceps'}
+    ]},
+    lowerA: { label:'Lower A', cardio:'10–15 min easy incline walk', exercises:[
+      {n:'Leg press or squat', s:'3 × 6–10', m:'quads'},
+      {n:'Romanian deadlift', s:'3 × 8–10', m:'hamstrings'},
+      {n:'Leg curl', s:'3 × 10–15', m:'hamstrings'},
+      {n:'Leg extension', s:'3 × 10–15', m:'quads'},
+      {n:'Calf raises', s:'3 × 10–15', m:'calves'},
+      {n:'Abs', s:'3 sets', m:'core'}
+    ]},
+    upperB: { label:'Upper B', cardio:'20–25 min incline walk', exercises:[
+      {n:'Incline bench', s:'3 × 6–10', m:'chest'},
+      {n:'Seated cable row', s:'3 × 8–12', m:'back'},
+      {n:'Machine chest press', s:'3 × 8–12', m:'chest'},
+      {n:'Pull-ups / lat pulldown', s:'3 × 8–12', m:'back'},
+      {n:'Lateral raises', s:'3 × 12–20', m:'shoulders'},
+      {n:'Rear-delt fly', s:'2 × 12–20', m:'shoulders'},
+      {n:'EZ-bar curls', s:'2 × 8–12', m:'biceps'},
+      {n:'Overhead triceps extension', s:'2 × 10–15', m:'triceps'}
+    ]},
+    lowerB: { label:'Lower B', cardio:'30–40 min run/walk', exercises:[
+      {n:'Hack squat / leg press', s:'3 × 8–12', m:'quads'},
+      {n:'Romanian deadlift', s:'3 × 8–10', m:'hamstrings'},
+      {n:'Bulgarian split squat', s:'2 × 8–12 ea.', m:'quads'},
+      {n:'Leg curl', s:'3 × 10–15', m:'hamstrings'},
+      {n:'Leg extension', s:'2 × 12–15', m:'quads'},
+      {n:'Calves', s:'4 × 10–15', m:'calves'},
+      {n:'Abs', s:'3 sets', m:'core'}
+    ]},
+    rest: { label:'Rest Day', cardio:'8–10k steps', exercises:[] }
+  };
+
+  // Library of common bodybuilding movements, grouped by muscle, for swapping in/out of a workout
+  var EXERCISE_LIBRARY = [
+    // Chest
+    {n:'Bench press', s:'3 × 6–8', m:'chest'},
+    {n:'Incline bench press', s:'3 × 6–10', m:'chest'},
+    {n:'Decline bench press', s:'3 × 8–12', m:'chest'},
+    {n:'Incline DB press', s:'3 × 8–12', m:'chest'},
+    {n:'Flat DB press', s:'3 × 8–12', m:'chest'},
+    {n:'Machine chest press', s:'3 × 8–12', m:'chest'},
+    {n:'Cable fly', s:'3 × 12–15', m:'chest'},
+    {n:'Pec deck fly', s:'3 × 12–15', m:'chest'},
+    {n:'Push-ups', s:'3 × to near failure', m:'chest'},
+    {n:'Dips (chest lean)', s:'3 × 8–12', m:'chest'},
+    // Back
+    {n:'Chest-supported row', s:'3 × 8–10', m:'back'},
+    {n:'Seated cable row', s:'3 × 8–12', m:'back'},
+    {n:'Bent-over barbell row', s:'3 × 6–10', m:'back'},
+    {n:'Lat pulldown', s:'3 × 8–12', m:'back'},
+    {n:'Pull-ups', s:'3 × to near failure', m:'back'},
+    {n:'Single-arm DB row', s:'3 × 8–12 ea.', m:'back'},
+    {n:'T-bar row', s:'3 × 8–12', m:'back'},
+    {n:'Straight-arm pulldown', s:'3 × 12–15', m:'back'},
+    // Shoulders
+    {n:'Lateral raises', s:'3 × 12–15', m:'shoulders'},
+    {n:'Cable lateral raise', s:'3 × 12–15', m:'shoulders'},
+    {n:'Rear-delt fly', s:'2 × 12–20', m:'shoulders'},
+    {n:'Face pulls', s:'3 × 12–15', m:'shoulders'},
+    {n:'Overhead press (barbell)', s:'3 × 6–10', m:'shoulders'},
+    {n:'Overhead press (DB)', s:'3 × 8–12', m:'shoulders'},
+    {n:'Arnold press', s:'3 × 8–12', m:'shoulders'},
+    {n:'Front raise', s:'2 × 10–15', m:'shoulders'},
+    // Biceps
+    {n:'Cable curls', s:'2 × 10–15', m:'biceps'},
+    {n:'EZ-bar curls', s:'2 × 8–12', m:'biceps'},
+    {n:'DB curls', s:'2 × 10–15', m:'biceps'},
+    {n:'Hammer curls', s:'2 × 10–15', m:'biceps'},
+    {n:'Preacher curl', s:'2 × 8–12', m:'biceps'},
+    {n:'Incline DB curl', s:'2 × 10–15', m:'biceps'},
+    // Triceps
+    {n:'Triceps pushdowns', s:'2 × 10–15', m:'triceps'},
+    {n:'Overhead triceps extension', s:'2 × 10–15', m:'triceps'},
+    {n:'Skull crushers', s:'2 × 8–12', m:'triceps'},
+    {n:'Close-grip bench press', s:'3 × 6–10', m:'triceps'},
+    {n:'Dips (triceps)', s:'3 × 8–12', m:'triceps'},
+    {n:'Cable kickbacks', s:'2 × 12–15', m:'triceps'},
+    // Quads
+    {n:'Leg press or squat', s:'3 × 6–10', m:'quads'},
+    {n:'Squat', s:'3 × 6–8', m:'quads'},
+    {n:'Hack squat / leg press', s:'3 × 8–12', m:'quads'},
+    {n:'Leg extension', s:'3 × 10–15', m:'quads'},
+    {n:'Bulgarian split squat', s:'2 × 8–12 ea.', m:'quads'},
+    {n:'Walking lunges', s:'3 × 10–12 ea.', m:'quads'},
+    {n:'Goblet squat', s:'3 × 8–12', m:'quads'},
+    // Hamstrings / Glutes
+    {n:'Romanian deadlift', s:'3 × 8–10', m:'hamstrings'},
+    {n:'Leg curl', s:'3 × 10–15', m:'hamstrings'},
+    {n:'Hip thrust', s:'3 × 8–12', m:'glutes'},
+    {n:'Glute bridge', s:'3 × 10–15', m:'glutes'},
+    {n:'Good mornings', s:'3 × 8–12', m:'hamstrings'},
+    {n:'Cable pull-through', s:'3 × 10–15', m:'glutes'},
+    // Calves
+    {n:'Standing calf raise', s:'4 × 10–15', m:'calves'},
+    {n:'Seated calf raise', s:'4 × 10–15', m:'calves'},
+    {n:'Leg press calf raise', s:'4 × 10–15', m:'calves'},
+    // Core
+    {n:'Abs', s:'3 sets', m:'core'},
+    {n:'Cable crunch', s:'3 × 12–15', m:'core'},
+    {n:'Hanging leg raise', s:'3 × 10–15', m:'core'},
+    {n:'Plank', s:'3 × 30–60s', m:'core'},
+    {n:'Russian twists', s:'3 × 15–20', m:'core'},
+    {n:'Ab wheel rollout', s:'3 × 8–12', m:'core'}
+  ];
+
+  var FOOD_DB = [
+    {name:'2 Whole Eggs', cal:140, protein:12, carbs:1, fat:10, sodium:140},
+    {name:'Rice Cake', cal:35, protein:1, carbs:7, fat:0, sodium:25},
+    {name:'Turkey Breast 4oz', cal:120, protein:26, carbs:0, fat:1, sodium:45},
+    {name:'Cooked Rice 1 cup', cal:205, protein:4, carbs:45, fat:0, sodium:2},
+    {name:'Greek Yogurt 1 cup', cal:150, protein:20, carbs:8, fat:4, sodium:65},
+    {name:'Protein Shake', cal:150, protein:30, carbs:4, fat:2, sodium:130},
+    {name:'Chicken Breast 6oz', cal:280, protein:52, carbs:0, fat:6, sodium:130},
+    {name:'Peanut Butter 2tbsp', cal:190, protein:7, carbs:7, fat:16, sodium:150},
+    {name:'Banana', cal:105, protein:1, carbs:27, fat:0, sodium:1},
+    {name:'Oatmeal 1 cup', cal:150, protein:5, carbs:27, fat:3, sodium:115}
+  ];
+
+  /* ---------- State ---------- */
+  var profile = null;
+  var history = [];           // [{date, calories, protein, weight, water, workoutDone}]
+  var todayData = null;       // full day record for selected date
+  var selectedDate = todayKey();
+  var storageOk = true;
+
+  /* ---------- Helpers ---------- */
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+  function dateFromKey(k){
+    var p = k.split('-'); return new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
+  }
+  function fmtHeadDate(){
+    var d = new Date();
+    return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+  }
+  function emptyDay(dateKeyStr){
+    var dow = dateFromKey(dateKeyStr).getDay();
+    var type = SCHEDULE[dow];
+    var exercises = WORKOUTS[type].exercises.map(function(e){
+      return { n:e.n, s:e.s, m:e.m, done:false };
+    });
+    return { date:dateKeyStr, type:type, meals:[], water:0, cardioMinutes:0, weight:null, exercises:exercises };
+  }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+
+  /* ---------- Storage ---------- */
+  async function storageGet(key){
+    try{
+      var r = await window.storage.get(key, false);
+      return r ? JSON.parse(r.value) : null;
+    }catch(e){ return null; }
+  }
+  async function storageSet(key, val){
+    try{
+      var r = await window.storage.set(key, JSON.stringify(val), false);
+      if(!r){ storageOk = false; toast('Could not save — storage unavailable'); }
+      return r;
+    }catch(e){ storageOk = false; toast('Could not save — storage unavailable'); return null; }
+  }
+
+  async function loadProfile(){
+    var p = await storageGet('profile');
+    profile = p || Object.assign({}, DEFAULT_PROFILE);
+  }
+  async function saveProfile(){
+    await storageSet('profile', profile);
+  }
+  async function loadHistory(){
+    var h = await storageGet('history');
+    history = h || [];
+  }
+  async function saveHistory(){
+    // keep last 120 entries
+    history.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+    if(history.length>120) history = history.slice(history.length-120);
+    await storageSet('history', history);
+  }
+  async function loadDay(dateKeyStr){
+    var d = await storageGet('day:'+dateKeyStr);
+    if(!d) return emptyDay(dateKeyStr);
+    if(!d.exercises){
+      // migrate from older exChecks-based day records
+      var template = WORKOUTS[d.type] ? WORKOUTS[d.type].exercises : [];
+      d.exercises = template.map(function(e){
+        return { n:e.n, s:e.s, m:e.m, done: !!(d.exChecks && d.exChecks[e.n]) };
+      });
+      delete d.exChecks;
+    }
+    return d;
+  }
+  async function saveDay(day){
+    await storageSet('day:'+day.date, day);
+    syncHistoryEntry(day);
+    await saveHistory();
+  }
+  function syncHistoryEntry(day){
+    var totals = dayTotals(day);
+    var idx = -1;
+    for(var i=0;i<history.length;i++){ if(history[i].date===day.date){ idx=i; break; } }
+    var entry = {
+      date: day.date,
+      calories: totals.cal,
+      protein: totals.protein,
+      weight: day.weight,
+      water: day.water,
+      workoutDone: isWorkoutDone(day)
+    };
+    if(idx>=0) history[idx] = entry; else history.push(entry);
+  }
+  function dayTotals(day){
+    var cal=0, protein=0, carbs=0, fat=0, sodium=0;
+    (day.meals||[]).forEach(function(m){
+      cal += m.cal*m.qty;
+      protein += m.protein*m.qty;
+      carbs += (m.carbs||0)*m.qty;
+      fat += (m.fat||0)*m.qty;
+      sodium += (m.sodium||0)*m.qty;
+    });
+    return { cal:Math.round(cal), protein:Math.round(protein), carbs:Math.round(carbs), fat:Math.round(fat), sodium:Math.round(sodium) };
+  }
+  function isWorkoutDone(day){
+    var ex = day.exercises || [];
+    if(ex.length===0) return null; // rest day or emptied list, not applicable
+    return ex.every(function(e){ return e.done; });
+  }
+
+  /* ---------- Rendering: Header / Countdown ---------- */
+  function renderHeader(){
+    document.getElementById('headDate').textContent = fmtHeadDate();
+    var sb = document.getElementById('scoreboard');
+    if(!profile.goalDate){
+      sb.style.display = 'none';
+      return;
+    }
+    sb.style.display = 'flex';
+    var now = new Date(); now.setHours(0,0,0,0);
+    var goal = new Date(profile.goalDate+'T00:00:00');
+    var diff = Math.round((goal-now)/86400000);
+    document.getElementById('daysLeft').textContent = diff>=0 ? diff : '0';
+    document.getElementById('goalSub').textContent = diff>=0
+      ? goal.toLocaleDateString(undefined,{month:'long', day:'numeric', year:'numeric'})
+      : 'Goal date passed';
+  }
+
+  /* ---------- Rendering: Today ---------- */
+  function renderToday(){
+    var type = todayData.type;
+    var w = WORKOUTS[type];
+    document.getElementById('todayWorkoutLabel').textContent = w.label;
+    var tagEl = document.getElementById('todayWorkoutTag');
+    if(type==='rest'){ tagEl.textContent='Rest'; tagEl.className='tag rest'; }
+    else { tagEl.textContent = isWorkoutDone(todayData) ? 'Complete' : 'Scheduled'; tagEl.className = 'tag ' + (isWorkoutDone(todayData)?'on':'lift'); }
+
+    var totals = dayTotals(todayData);
+    document.getElementById('calNow').textContent = totals.cal;
+    document.getElementById('calGoal').textContent = profile.targetCalories;
+    document.getElementById('protNow').textContent = totals.protein;
+    document.getElementById('protGoal').textContent = profile.targetProtein;
+    var calPct = Math.min(100, Math.round(totals.cal/profile.targetCalories*100));
+    var protPct = Math.min(100, Math.round(totals.protein/profile.targetProtein*100));
+    var calBar = document.getElementById('calBar');
+    calBar.style.width = calPct+'%';
+    calBar.className = 'bar-fill ' + (totals.cal>profile.targetCalories ? 'over':'cal');
+    document.getElementById('protBar').style.width = protPct+'%';
+
+    // weight
+    var latestWeight = todayData.weight;
+    document.getElementById('weightNow').textContent = latestWeight!=null ? latestWeight+' lb' : '—';
+    var deltaEl = document.getElementById('weightDelta');
+    if(latestWeight!=null && profile.startWeight!=null){
+      var d = (latestWeight - profile.startWeight);
+      deltaEl.textContent = (d<=0?'':'+') + d.toFixed(1)+' lb since start';
+      deltaEl.className = 'weight-delta ' + (d<0?'down':(d>0?'up':''));
+    } else { deltaEl.textContent=''; }
+
+    // cardio
+    var cardioTag = document.getElementById('cardioTag');
+    cardioTag.textContent = todayData.cardioMinutes>0 ? todayData.cardioMinutes+' min logged' : 'Not logged';
+    cardioTag.className = 'tag' + (todayData.cardioMinutes>0 ? ' on':'');
+    document.getElementById('cardioTarget').textContent = 'Target: ' + w.cardio;
+  }
+
+  /* ---------- Water (optional, lives in Meals tab) ---------- */
+  function renderWater(){
+    var toggle = document.getElementById('waterToggle');
+    toggle.checked = !!profile.trackWater;
+    document.getElementById('waterOff').style.display = profile.trackWater ? 'none' : 'block';
+    document.getElementById('waterOn').style.display = profile.trackWater ? 'block' : 'none';
+    if(!profile.trackWater) return;
+    var wr = document.getElementById('waterRow');
+    wr.innerHTML='';
+    for(var i=0;i<GOAL_STEPS;i++){
+      var c = document.createElement('div');
+      c.className = 'cup' + (i<todayData.water ? ' filled':'');
+      c.textContent = '💧';
+      c.dataset.idx = i;
+      c.addEventListener('click', onWaterTap);
+      wr.appendChild(c);
+    }
+    document.getElementById('waterCount').textContent = todayData.water+' / '+GOAL_STEPS;
+  }
+  document.getElementById('waterToggle').addEventListener('change', async function(e){
+    profile.trackWater = e.target.checked;
+    await saveProfile();
+    renderWater();
+  });
+
+  async function onWaterTap(e){
+    var idx = parseInt(e.currentTarget.dataset.idx,10);
+    todayData.water = (idx+1 === todayData.water) ? idx : idx+1;
+    renderWater();
+    await saveDay(todayData);
+  }
+
+  document.getElementById('weightLogBtn').addEventListener('click', async function(){
+    var v = parseFloat(document.getElementById('weightInput').value);
+    if(!v || v<=0){ toast('Enter a valid weight'); return; }
+    todayData.weight = v;
+    if(profile.startWeight==null){ profile.startWeight = v; await saveProfile(); }
+    document.getElementById('weightInput').value='';
+    renderToday();
+    await saveDay(todayData);
+    renderProgress();
+    toast('Weight logged');
+  });
+
+  document.getElementById('cardioLogBtn').addEventListener('click', async function(){
+    var v = parseInt(document.getElementById('cardioInput').value,10);
+    if(!v || v<=0){ toast('Enter minutes'); return; }
+    todayData.cardioMinutes = v;
+    document.getElementById('cardioInput').value='';
+    renderToday();
+    await saveDay(todayData);
+    toast('Cardio logged');
+  });
+
+  /* ---------- Rendering: Workout tab (with day picker) ---------- */
+  var workoutViewDate = todayKey();
+  var workoutViewData = null;
+
+  function buildDayPicker(){
+    var dp = document.getElementById('dayPicker');
+    dp.innerHTML='';
+    var base = new Date(); base.setHours(0,0,0,0);
+    base.setDate(base.getDate()-3);
+    for(var i=0;i<7;i++){
+      var d = new Date(base); d.setDate(base.getDate()+i);
+      var key = todayKey(d);
+      var dow = d.getDay();
+      var el = document.createElement('div');
+      el.className = 'day-pill' + (key===workoutViewDate ? ' active':'') + (key===todayKey() ? ' today-marker':'');
+      el.innerHTML = '<span class="d">'+DAY_NAMES[dow]+'</span>'+d.getDate();
+      el.dataset.key = key;
+      el.addEventListener('click', async function(e){
+        workoutViewDate = e.currentTarget.dataset.key;
+        workoutViewData = await loadDay(workoutViewDate);
+        buildDayPicker();
+        renderWorkoutTab();
+      });
+      dp.appendChild(el);
+    }
+  }
+
+  function renderWorkoutTab(){
+    var d = workoutViewData;
+    var w = WORKOUTS[d.type];
+    document.getElementById('wkTitle').textContent = w.label + (workoutViewDate===todayKey() ? ' · Today':'');
+    var tagEl = document.getElementById('wkTag');
+    var done = isWorkoutDone(d);
+    if(d.type==='rest'){ tagEl.textContent='Rest'; tagEl.className='tag rest'; }
+    else { tagEl.textContent = done ? 'Complete':'In progress'; tagEl.className='tag '+(done?'on':'lift'); }
+
+    var body = document.getElementById('wkBody');
+    body.innerHTML='';
+
+    if(d.type==='rest'){
+      var p = document.createElement('div');
+      p.className='empty-state';
+      p.textContent = 'Rest day — 8–10k steps, no lifting.';
+      body.appendChild(p);
+      return;
+    }
+
+    var block = document.createElement('div');
+    block.className='wk-block';
+    (d.exercises||[]).forEach(function(ex, idx){
+      var row = document.createElement('div');
+      row.className='exercise';
+      row.innerHTML = '<div class="check'+(ex.done?' done':'')+'" data-idx="'+idx+'">'+(ex.done?'✓':'')+'</div>'
+        + '<div class="ex-name'+(ex.done?' done':'')+'">'+ex.n+'<div class="ex-muscle">'+(MUSCLE_LABEL[ex.m]||'')+'</div></div>'
+        + '<div class="ex-sets">'+ex.s+'</div>'
+        + '<button class="ex-swap" data-idx="'+idx+'" aria-label="Swap exercise" title="Swap">⇄</button>'
+        + '<button class="ex-remove" data-idx="'+idx+'" aria-label="Remove exercise" title="Remove">✕</button>';
+      row.querySelector('.check').addEventListener('click', async function(e){
+        var i = parseInt(e.currentTarget.dataset.idx,10);
+        d.exercises[i].done = !d.exercises[i].done;
+        renderWorkoutTab();
+        await saveDay(d);
+        if(workoutViewDate===todayKey()){ todayData = d; renderToday(); }
+        buildDayPicker();
+      });
+      row.querySelector('.ex-swap').addEventListener('click', function(e){
+        var i = parseInt(e.currentTarget.dataset.idx,10);
+        openExercisePicker({ mode:'swap', idx:i, muscle:d.exercises[i].m });
+      });
+      row.querySelector('.ex-remove').addEventListener('click', async function(e){
+        var i = parseInt(e.currentTarget.dataset.idx,10);
+        d.exercises.splice(i,1);
+        renderWorkoutTab();
+        await saveDay(d);
+        if(workoutViewDate===todayKey()){ todayData = d; renderToday(); }
+        buildDayPicker();
+      });
+      block.appendChild(row);
+    });
+    body.appendChild(block);
+
+    var actionsRow = document.createElement('div');
+    actionsRow.className='wk-actions';
+    actionsRow.innerHTML = '<button class="btn secondary" id="addExerciseBtn">+ Add Exercise</button>'
+      + '<button class="btn ghost" id="resetWorkoutBtn">Reset to default</button>';
+    body.appendChild(actionsRow);
+    document.getElementById('addExerciseBtn').addEventListener('click', function(){
+      openExercisePicker({ mode:'add' });
+    });
+    document.getElementById('resetWorkoutBtn').addEventListener('click', async function(){
+      d.exercises = WORKOUTS[d.type].exercises.map(function(e){ return { n:e.n, s:e.s, m:e.m, done:false }; });
+      renderWorkoutTab();
+      await saveDay(d);
+      if(workoutViewDate===todayKey()){ todayData = d; renderToday(); }
+      buildDayPicker();
+      toast('Reset to default workout');
+    });
+
+    var cl = document.createElement('div');
+    cl.className='cardio-line';
+    cl.innerHTML = '🏃 Cardio target: <b>'+w.cardio+'</b>';
+    body.appendChild(cl);
+  }
+
+  /* ---------- Exercise Picker Modal ---------- */
+  var pickerState = { mode:null, idx:null, muscle:null };
+
+  function openExercisePicker(opts){
+    pickerState = opts;
+    document.getElementById('pickerTitle').textContent = opts.mode==='swap' ? 'Swap Exercise' : 'Add Exercise';
+    document.getElementById('pickerSearch').value = '';
+    buildMuscleChips(opts.muscle || null);
+    renderPickerList('', opts.muscle || null);
+    document.getElementById('pickerOverlay').classList.add('show');
+    document.getElementById('pickerSearch').focus();
+  }
+  function closeExercisePicker(){
+    document.getElementById('pickerOverlay').classList.remove('show');
+  }
+  function buildMuscleChips(activeMuscle){
+    var wrap = document.getElementById('pickerMuscles');
+    wrap.innerHTML='';
+    var allChip = document.createElement('div');
+    allChip.className='m-chip' + (!activeMuscle ? ' active':'');
+    allChip.textContent='All';
+    allChip.addEventListener('click', function(){
+      buildMuscleChips(null);
+      renderPickerList(document.getElementById('pickerSearch').value, null);
+    });
+    wrap.appendChild(allChip);
+    MUSCLES.forEach(function(m){
+      var c = document.createElement('div');
+      c.className='m-chip' + (activeMuscle===m ? ' active':'');
+      c.textContent = MUSCLE_LABEL[m];
+      c.addEventListener('click', function(){
+        buildMuscleChips(m);
+        renderPickerList(document.getElementById('pickerSearch').value, m);
+      });
+      wrap.appendChild(c);
+    });
+  }
+  function renderPickerList(query, muscle){
+    var list = document.getElementById('pickerList');
+    list.innerHTML='';
+    var q = (query||'').toLowerCase().trim();
+    var results = EXERCISE_LIBRARY.filter(function(e){
+      var matchesMuscle = !muscle || e.m===muscle;
+      var matchesQuery = !q || e.n.toLowerCase().indexOf(q)>=0;
+      return matchesMuscle && matchesQuery;
+    });
+    if(!results.length){
+      list.innerHTML = '<div class="empty-state">No matching exercises.</div>';
+      return;
+    }
+    results.forEach(function(ex){
+      var row = document.createElement('div');
+      row.className='picker-item';
+      row.innerHTML = '<span class="pi-name">'+ex.n+'</span><span class="pi-meta">'+MUSCLE_LABEL[ex.m]+' · '+ex.s+'</span>';
+      row.addEventListener('click', async function(){
+        var d = workoutViewData;
+        if(pickerState.mode==='swap'){
+          d.exercises[pickerState.idx] = { n:ex.n, s:ex.s, m:ex.m, done:false };
+        } else {
+          d.exercises.push({ n:ex.n, s:ex.s, m:ex.m, done:false });
+        }
+        closeExercisePicker();
+        renderWorkoutTab();
+        await saveDay(d);
+        if(workoutViewDate===todayKey()){ todayData = d; renderToday(); }
+        buildDayPicker();
+        toast(ex.n+(pickerState.mode==='swap' ? ' swapped in':' added'));
+      });
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('pickerSearch').addEventListener('input', function(e){
+    var activeChip = document.querySelector('.m-chip.active');
+    var muscle = null;
+    if(activeChip && activeChip.textContent!=='All'){
+      for(var m in MUSCLE_LABEL){ if(MUSCLE_LABEL[m]===activeChip.textContent) muscle=m; }
+    }
+    renderPickerList(e.target.value, muscle);
+  });
+  document.getElementById('pickerClose').addEventListener('click', closeExercisePicker);
+  document.getElementById('pickerOverlay').addEventListener('click', function(e){
+    if(e.target.id==='pickerOverlay') closeExercisePicker();
+  });
+
+  /* ---------- Rendering: Meals ---------- */
+  function renderFoodChips(){
+    var wrap = document.getElementById('foodChips');
+    wrap.innerHTML='';
+    FOOD_DB.forEach(function(f){
+      var c = document.createElement('div');
+      c.className='chip';
+      c.innerHTML = f.name + '<small>'+f.cal+'cal·'+f.protein+'g</small>';
+      c.addEventListener('click', async function(){
+        todayData.meals.push({ name:f.name, cal:f.cal, protein:f.protein, carbs:f.carbs||0, fat:f.fat||0, sodium:f.sodium||0, qty:1 });
+        renderMeals(); renderToday(); renderMacros();
+        await saveDay(todayData);
+        toast(f.name+' added');
+      });
+      wrap.appendChild(c);
+    });
+  }
+  function renderMeals(){
+    var log = document.getElementById('mealLog');
+    log.innerHTML='';
+    if(!todayData.meals.length){
+      log.innerHTML = '<div class="empty-state">No meals logged yet today.</div>';
+    } else {
+      todayData.meals.forEach(function(m, idx){
+        var row = document.createElement('div');
+        row.className='meal-log-item';
+        row.innerHTML = '<span class="mname">'+m.name+(m.qty>1?' ×'+m.qty:'')+'</span>'
+          + '<span class="mmacro">'+Math.round(m.cal*m.qty)+' cal · '+Math.round(m.protein*m.qty)+'p · '+Math.round((m.carbs||0)*m.qty)+'c · '+Math.round((m.fat||0)*m.qty)+'f</span>'
+          + '<button class="rm" aria-label="Remove">✕</button>';
+        row.querySelector('.rm').addEventListener('click', async function(){
+          todayData.meals.splice(idx,1);
+          renderMeals(); renderToday(); renderMacros();
+          await saveDay(todayData);
+        });
+        log.appendChild(row);
+      });
+    }
+    var totals = dayTotals(todayData);
+    document.getElementById('mealTotalsTag').textContent = totals.cal+' cal · '+totals.protein+'g protein';
+  }
+
+  /* ---------- Macros pie chart ---------- */
+  function renderMacros(){
+    var body = document.getElementById('macrosBody');
+    var t = dayTotals(todayData);
+    var calFromP = t.protein*4, calFromC = t.carbs*4, calFromF = t.fat*9;
+    var totalMacroCal = calFromP + calFromC + calFromF;
+    if(totalMacroCal <= 0){
+      body.innerHTML = '<div class="empty-state">Log a meal to see your macro breakdown.</div>';
+      return;
+    }
+    var pctP = calFromP/totalMacroCal, pctC = calFromC/totalMacroCal, pctF = calFromF/totalMacroCal;
+    var r = 46, cx = 60, cy = 60, circumference = 2*Math.PI*r;
+    var segP = pctP*circumference, segC = pctC*circumference, segF = pctF*circumference;
+    var offC = -segP;
+    var offF = -(segP+segC);
+    var sodiumTarget = 2300;
+    var sodiumPct = Math.min(100, Math.round(t.sodium/sodiumTarget*100));
+
+    body.innerHTML =
+      '<div class="macro-layout">'
+      + '<svg viewBox="0 0 120 120" class="macro-pie">'
+      +   '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--surface-2)" stroke-width="16"></circle>'
+      +   '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--green)" stroke-width="16" stroke-dasharray="'+segP+' '+circumference+'" stroke-dashoffset="0" transform="rotate(-90 '+cx+' '+cy+')"></circle>'
+      +   '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--amber)" stroke-width="16" stroke-dasharray="'+segC+' '+circumference+'" stroke-dashoffset="'+offC+'" transform="rotate(-90 '+cx+' '+cy+')"></circle>'
+      +   '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="var(--accent-2)" stroke-width="16" stroke-dasharray="'+segF+' '+circumference+'" stroke-dashoffset="'+offF+'" transform="rotate(-90 '+cx+' '+cy+')"></circle>'
+      +   '<text x="60" y="56" text-anchor="middle" fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600">'+t.cal+'</text>'
+      +   '<text x="60" y="72" text-anchor="middle" fill="var(--ink-dim)" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="0.06em">CAL</text>'
+      + '</svg>'
+      + '<div class="macro-legend">'
+      +   '<div class="ml-row"><span class="ml-dot" style="background:var(--green)"></span>Protein<span class="ml-val">'+t.protein+'g · '+Math.round(pctP*100)+'%</span></div>'
+      +   '<div class="ml-row"><span class="ml-dot" style="background:var(--amber)"></span>Carbs<span class="ml-val">'+t.carbs+'g · '+Math.round(pctC*100)+'%</span></div>'
+      +   '<div class="ml-row"><span class="ml-dot" style="background:var(--accent-2)"></span>Fat<span class="ml-val">'+t.fat+'g · '+Math.round(pctF*100)+'%</span></div>'
+      + '</div>'
+      + '</div>'
+      + '<div class="sodium-row">'
+      +   '<div class="metric-top"><span class="label">Sodium</span><span><span class="num">'+t.sodium+'</span><span class="goal">mg / '+sodiumTarget+'mg</span></span></div>'
+      +   '<div class="bar-track"><div class="bar-fill" style="width:'+sodiumPct+'%; background:var(--accent-2);"></div></div>'
+      + '</div>';
+  }
+
+  document.getElementById('cfAddBtn').addEventListener('click', async function(){
+    var name = document.getElementById('cfName').value.trim();
+    var cal = parseFloat(document.getElementById('cfCal').value);
+    var prot = parseFloat(document.getElementById('cfProt').value) || 0;
+    var carbs = parseFloat(document.getElementById('cfCarbs').value) || 0;
+    var fat = parseFloat(document.getElementById('cfFat').value) || 0;
+    var sodium = parseFloat(document.getElementById('cfSodium').value) || 0;
+    if(!name || !cal){ toast('Enter a name and calories'); return; }
+    todayData.meals.push({ name:name, cal:cal, protein:prot, carbs:carbs, fat:fat, sodium:sodium, qty:1 });
+    document.getElementById('cfName').value='';
+    document.getElementById('cfCal').value='';
+    document.getElementById('cfProt').value='';
+    document.getElementById('cfCarbs').value='';
+    document.getElementById('cfFat').value='';
+    document.getElementById('cfSodium').value='';
+    renderMeals(); renderToday(); renderMacros();
+    await saveDay(todayData);
+    toast('Added to log');
+  });
+
+
+  /* ---------- Rendering: Progress ---------- */
+  function renderWeekRow(){
+    var wr = document.getElementById('weekRow');
+    wr.innerHTML='';
+    var base = new Date(); base.setHours(0,0,0,0);
+    base.setDate(base.getDate() - base.getDay() + 1); // Monday of this week
+    for(var i=0;i<7;i++){
+      var d = new Date(base); d.setDate(base.getDate()+i);
+      var key = todayKey(d);
+      var entry = null;
+      for(var j=0;j<history.length;j++){ if(history[j].date===key){ entry=history[j]; break; } }
+      var dow = d.getDay();
+      var type = SCHEDULE[dow];
+      var el = document.createElement('div');
+      el.className='week-day';
+      var dotClass = 'dot';
+      var symbol = '';
+      if(type==='rest'){ dotClass += ' rest'; symbol=''; }
+      else if(entry && entry.workoutDone){ dotClass += ' done'; symbol='✓'; }
+      else { symbol = d <= new Date() ? '·' : ''; }
+      el.innerHTML = DAY_NAMES[dow] + '<div class="'+dotClass+'">'+symbol+'</div>';
+      wr.appendChild(el);
+    }
+  }
+
+  function renderWeightChart(){
+    var pts = history.filter(function(h){ return h.weight!=null; })
+      .sort(function(a,b){ return a.date<b.date?-1:1; });
+    var svg = document.getElementById('weightChart');
+    if(pts.length<2){
+      svg.innerHTML = '<text x="150" y="60" fill="#5E636B" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace">Log weight on 2+ days to see a trend</text>';
+      return;
+    }
+    var last = pts.slice(-30);
+    var weights = last.map(function(p){return p.weight;});
+    var min = Math.min.apply(null, weights), max = Math.max.apply(null, weights);
+    if(min===max){ min -= 1; max += 1; }
+    var w = 300, h = 120, pad = 10;
+    var stepX = (w-2*pad) / (last.length-1);
+    var pathPts = last.map(function(p,i){
+      var x = pad + i*stepX;
+      var y = h-pad - ((p.weight-min)/(max-min))*(h-2*pad);
+      return x+','+y;
+    });
+    var line = 'M'+pathPts.join(' L');
+    var areaPts = pathPts.concat([ (pad+(last.length-1)*stepX)+','+(h-pad), pad+','+(h-pad) ]);
+    var area = 'M'+areaPts.join(' L')+' Z';
+    svg.innerHTML =
+      '<polygon points="'+areaPts.join(' ')+'" fill="var(--amber-soft)"></polygon>'
+      + '<path d="'+line+'" fill="none" stroke="var(--amber)" stroke-width="2"></path>';
+  }
+
+  /* ---------- Appearance / Themes ---------- */
+  var THEMES = [
+    { id:'classic',    name:'Classic',    bg:'#15171B', ink:'#ECEAE3', a:'#E7A83B', b:'#7FA875' },
+    { id:'swiss',      name:'Swiss Grid', bg:'#FFFFFF', ink:'#111111', a:'#111111', b:'#666666' },
+    { id:'mono',       name:'Terminal',   bg:'#0A0A0A', ink:'#EDEDED', a:'#EDEDED', b:'#8A8A8A' },
+    { id:'brutalist',  name:'Brutalist',  bg:'#FFFFFF', ink:'#111111', a:'#111111', b:'#111111' },
+    { id:'minimal',    name:'Minimal',    bg:'#FFFFFF', ink:'#111111', a:'#111111', b:'#BBBBBB' }
+  ];
+
+  function applyTheme(themeId){
+    var body = document.body;
+    THEMES.forEach(function(t){ body.classList.remove('theme-'+t.id); });
+    if(themeId && themeId!=='classic'){ body.classList.add('theme-'+themeId); }
+  }
+
+  function renderThemeGrid(){
+    var grid = document.getElementById('themeGrid');
+    grid.innerHTML='';
+    var current = profile.theme || 'classic';
+    THEMES.forEach(function(t){
+      var el = document.createElement('div');
+      el.className = 'theme-swatch' + (t.id===current ? ' active':'');
+      el.innerHTML = '<div class="ts-check">✓</div>'
+        + '<div class="ts-preview" style="background:'+t.bg+';">'
+        +   '<span class="ts-dot" style="background:'+t.a+';"></span>'
+        +   '<span class="ts-bar" style="background:'+t.ink+'; opacity:0.18;"></span>'
+        + '</div>'
+        + '<div class="ts-name">'+t.name+'</div>';
+      el.addEventListener('click', async function(){
+        profile.theme = t.id;
+        applyTheme(t.id);
+        renderThemeGrid();
+        await saveProfile();
+      });
+      grid.appendChild(el);
+    });
+  }
+
+  function renderProgress(){
+    renderThemeGrid();
+    renderWeekRow();
+    renderWeightChart();
+    var pts = history.filter(function(h){ return h.weight!=null; }).sort(function(a,b){return a.date<b.date?-1:1;});
+    document.getElementById('statStart').textContent = profile.startWeight!=null ? profile.startWeight+' lb' : '—';
+    document.getElementById('statCurrent').textContent = pts.length ? pts[pts.length-1].weight+' lb' : '—';
+
+    var now = new Date();
+    var weekAgo = new Date(now); weekAgo.setDate(now.getDate()-6);
+    var recent = history.filter(function(h){ var d = dateFromKey(h.date); return d>=weekAgo && d<=now; });
+    var avgCal = recent.length ? Math.round(recent.reduce(function(s,h){return s+(h.calories||0);},0)/recent.length) : 0;
+    var avgProt = recent.length ? Math.round(recent.reduce(function(s,h){return s+(h.protein||0);},0)/recent.length) : 0;
+    document.getElementById('statAvgCal').textContent = avgCal;
+    document.getElementById('statAvgProt').textContent = avgProt+'g';
+
+    document.getElementById('setCal').value = profile.targetCalories;
+    document.getElementById('setProt').value = profile.targetProtein;
+    document.getElementById('setGoalWeight').value = profile.goalWeight || '';
+    document.getElementById('setGoalDate').value = profile.goalDate || '';
+  }
+
+  document.getElementById('saveSettingsBtn').addEventListener('click', async function(){
+    var cal = parseInt(document.getElementById('setCal').value,10);
+    var prot = parseInt(document.getElementById('setProt').value,10);
+    var gw = parseFloat(document.getElementById('setGoalWeight').value);
+    var gd = document.getElementById('setGoalDate').value;
+    if(cal) profile.targetCalories = cal;
+    if(prot) profile.targetProtein = prot;
+    profile.goalWeight = gw || null;
+    profile.goalDate = gd || profile.goalDate;
+    await saveProfile();
+    renderHeader(); renderToday(); renderProgress();
+    toast('Targets saved');
+  });
+
+  /* ---------- Media: Progress Photos ---------- */
+  function resizeImageFile(file, maxWidth, quality){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onerror = function(){ reject(new Error('read failed')); };
+      reader.onload = function(){
+        var img = new Image();
+        img.onerror = function(){ reject(new Error('decode failed')); };
+        img.onload = function(){
+          var scale = Math.min(1, maxWidth / img.width);
+          var w = Math.round(img.width * scale);
+          var h = Math.round(img.height * scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function loadPhotoIndex(){
+    var idx = await storageGet('photos-index');
+    return idx || [];
+  }
+
+  document.getElementById('addPhotoBtn').addEventListener('click', function(){
+    document.getElementById('photoInput').click();
+  });
+  document.getElementById('photoInput').addEventListener('change', async function(e){
+    var file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    toast('Processing photo…');
+    try{
+      var dataUrl = await resizeImageFile(file, 900, 0.75);
+      var id = 'p' + Date.now();
+      var ok = await storageSet('photo:'+id, { dataUrl:dataUrl });
+      if(!ok) return;
+      var idx = await loadPhotoIndex();
+      idx.unshift({ id:id, date:todayKey() });
+      await storageSet('photos-index', idx);
+      renderPhotoGallery();
+      toast('Photo saved');
+    }catch(err){
+      toast('Could not process that photo');
+    }
+  });
+
+  async function renderPhotoGallery(){
+    var grid = document.getElementById('photoGrid');
+    grid.innerHTML = '<div class="photo-empty empty-state">Loading…</div>';
+    var idx = await loadPhotoIndex();
+    if(!idx.length){
+      grid.innerHTML = '<div class="photo-empty empty-state">No progress photos yet.</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    for(var i=0;i<idx.length;i++){
+      (function(entry){
+        var item = document.createElement('div');
+        item.className = 'photo-item';
+        item.innerHTML = '<div class="p-date">'+entry.date+'</div><button class="p-del" aria-label="Delete photo">✕</button>';
+        grid.appendChild(item);
+        storageGet('photo:'+entry.id).then(function(rec){
+          if(!rec) return;
+          var img = document.createElement('img');
+          img.src = rec.dataUrl;
+          item.insertBefore(img, item.firstChild);
+        });
+        item.querySelector('.p-del').addEventListener('click', async function(){
+          var idx2 = await loadPhotoIndex();
+          idx2 = idx2.filter(function(p){ return p.id!==entry.id; });
+          await storageSet('photos-index', idx2);
+          renderPhotoGallery();
+        });
+      })(idx[i]);
+    }
+  }
+
+  /* ---------- Media: Form Coach ---------- */
+  function populateFormExerciseSelect(){
+    var sel = document.getElementById('formExerciseSelect');
+    var seen = {};
+    var names = [];
+    EXERCISE_LIBRARY.forEach(function(e){ if(!seen[e.n]){ seen[e.n]=true; names.push(e.n); } });
+    sel.innerHTML = '<option value="">Select a lift…</option>' +
+      names.map(function(n){ return '<option value="'+n+'">'+n+'</option>'; }).join('');
+  }
+
+  function extractVideoFrames(file, count){
+    return new Promise(function(resolve, reject){
+      var video = document.createElement('video');
+      video.preload = 'metadata';
+      video.muted = true;
+      video.playsInline = true;
+      var url = URL.createObjectURL(file);
+      video.src = url;
+
+      video.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Could not read that video')); };
+
+      video.onloadedmetadata = async function(){
+        try{
+          var duration = video.duration;
+          if(!duration || !isFinite(duration)){ throw new Error('Unreadable video length'); }
+          var canvas = document.createElement('canvas');
+          var scale = Math.min(1, 480 / video.videoWidth);
+          canvas.width = Math.round(video.videoWidth * scale);
+          canvas.height = Math.round(video.videoHeight * scale);
+          var ctx = canvas.getContext('2d');
+          var frames = [];
+          for(var i=0;i<count;i++){
+            var t = duration * (0.08 + i * (0.84/(count-1)));
+            await seekTo(video, t);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            frames.push(canvas.toDataURL('image/jpeg', 0.6).split(',')[1]);
+          }
+          URL.revokeObjectURL(url);
+          resolve(frames);
+        }catch(err){
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+    });
+  }
+  function seekTo(video, t){
+    return new Promise(function(resolve){
+      function onSeeked(){ video.removeEventListener('seeked', onSeeked); resolve(); }
+      video.addEventListener('seeked', onSeeked);
+      video.currentTime = t;
+    });
+  }
+
+  document.getElementById('formVideoBtn').addEventListener('click', function(){
+    var exercise = document.getElementById('formExerciseCustom').value.trim() || document.getElementById('formExerciseSelect').value;
+    if(!exercise){ toast('Pick or type an exercise first'); return; }
+    document.getElementById('formVideoInput').click();
+  });
+
+  document.getElementById('formVideoInput').addEventListener('change', async function(e){
+    var file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    var exercise = document.getElementById('formExerciseCustom').value.trim() || document.getElementById('formExerciseSelect').value;
+    var statusEl = document.getElementById('formCheckStatus');
+    var resultEl = document.getElementById('formCheckResult');
+    resultEl.innerHTML = '';
+    statusEl.className = 'form-status busy';
+    statusEl.textContent = 'Extracting frames from your set…';
+    try{
+      var frames = await extractVideoFrames(file, 6);
+      statusEl.textContent = 'Analyzing form…';
+      var feedback = await analyzeForm(exercise, frames);
+      statusEl.className = 'form-status';
+      statusEl.textContent = '';
+      resultEl.innerHTML = '<div class="form-feedback"></div>';
+      resultEl.querySelector('.form-feedback').textContent = feedback;
+      await saveFormCheck(exercise, feedback, frames[Math.floor(frames.length/2)]);
+      renderFormLog();
+    }catch(err){
+      statusEl.className = 'form-status';
+      statusEl.textContent = 'Could not analyze that video — try a shorter clip or different format.';
+    }
+  });
+
+  async function analyzeForm(exercise, frameBase64Array){
+    var content = [
+      { type:'text', text:'Exercise: '+exercise+'. These are still frames sampled evenly through one set. Give me feedback on my form.' }
+    ];
+    frameBase64Array.forEach(function(b64){
+      content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data:b64 } });
+    });
+    var response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system:'You are an experienced strength coach reviewing sampled still frames from a lifter\'s set (not continuous video). Comment on body positioning, joint angles, range of motion, and bar/weight path visible across the frames. Speed/tempo can only be judged loosely from stills spaced through the rep, so caveat that briefly if you mention it. Structure your reply as: what looks solid (1-2 points), what to work on (2-3 specific, actionable points), and one cue to focus on for the next set. Keep it under 180 words, direct and encouraging, no headers or markdown.',
+        messages:[ { role:'user', content:content } ]
+      })
+    });
+    var data = await response.json();
+    if(data && data.content){
+      return data.content.map(function(b){ return b.type==='text' ? b.text : ''; }).filter(Boolean).join('\n');
+    }
+    throw new Error('No response');
+  }
+
+  async function loadFormLogIndex(){
+    var idx = await storageGet('form-log-index');
+    return idx || [];
+  }
+  async function saveFormCheck(exercise, feedback, thumbBase64){
+    var id = 'f' + Date.now();
+    await storageSet('form-log:'+id, { exercise:exercise, feedback:feedback, thumb:'data:image/jpeg;base64,'+thumbBase64, date:todayKey() });
+    var idx = await loadFormLogIndex();
+    idx.unshift({ id:id, exercise:exercise, date:todayKey() });
+    await storageSet('form-log-index', idx);
+  }
+  async function renderFormLog(){
+    var wrap = document.getElementById('formLog');
+    var idx = await loadFormLogIndex();
+    if(!idx.length){
+      wrap.innerHTML = '<div class="empty-state">No form checks yet.</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    for(var i=0;i<idx.length;i++){
+      var entry = idx[i];
+      var rec = await storageGet('form-log:'+entry.id);
+      if(!rec) continue;
+      var row = document.createElement('div');
+      row.className = 'form-log-item';
+      row.innerHTML = '<img src="'+rec.thumb+'">'
+        + '<div class="fl-body">'
+        + '<div class="fl-title">'+rec.exercise+'</div>'
+        + '<div class="fl-date">'+rec.date+'</div>'
+        + '<div class="fl-text">'+rec.feedback+'</div>'
+        + '</div>';
+      wrap.appendChild(row);
+    }
+  }
+
+  /* ---------- Tabs ---------- */
+  document.querySelectorAll('.tab-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+      document.getElementById('view-'+tab).classList.add('active');
+      if(tab==='workout'){ buildDayPicker(); renderWorkoutTab(); }
+      if(tab==='meals'){ renderWater(); renderMacros(); }
+      if(tab==='progress'){ renderProgress(); }
+      if(tab==='media'){ renderPhotoGallery(); renderFormLog(); }
+    });
+  });
+
+  /* ---------- Init ---------- */
+  async function init(){
+    await loadProfile();
+    applyTheme(profile.theme || 'classic');
+    await loadHistory();
+    todayData = await loadDay(todayKey());
+    workoutViewData = todayData;
+
+    document.getElementById('loadingWrap').style.display='none';
+    document.getElementById('view-today').classList.add('active');
+
+    renderHeader();
+    renderToday();
+    renderFoodChips();
+    renderMeals();
+    renderMacros();
+    renderWater();
+    buildDayPicker();
+    renderWorkoutTab();
+    renderProgress();
+    populateFormExerciseSelect();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
